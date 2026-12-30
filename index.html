@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lista de -Mercado - Adicione produtos, quantidades e preços">
+  <title>Lista de Mercado</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+</head>
+<body>
+  <header>
+    <h1>🛒 Lista de Mercado</h1>
+    <div id="total">Total: R$ 0,00</div>
+  </header>
+
+  <main>
+    <section id="items-section">
+      <h2>Produtos</h2>
+      <div id="items-list"></div>
+    </section>
+
+    <section id="add-section">
+      <h3>Adicionar Produto</h3>
+      <input type="text" id="produto" placeholder="Nome do produto">
+      <input type="number" id="quantidade" min="1" value="1">
+      <input type="number" id="preco" step="0.01" min="0" placeholder="Preço unitário">
+      <button onclick="adicionarProduto()">Adicionar</button>
+    </section>
+  </main>
+
+  <script>
+    const items = JSON.parse(localStorage.getItem('listaMercado') || '[]');
+    let total = items.reduce((sum, item) => sum + item.total, 0);
+
+    function render() {
+      const container = document.getElementById('items-list');
+      container.innerHTML = '';
+      items.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <span>${item.nome}</span>
+          <span>${item.quantidade}x R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+          <span>R$ ${item.total.toFixed(2).replace('.', ',')}</span>
+          <button onclick="remover(${i})">rem</button>
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById('total').textContent = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
+      localStorage.setItem('listaMercado', JSON.stringify(items));
+    }
+
+    function adicionarProduto() {
+      const nome = document.getElementById('produto').value.trim();
+      const quantidade = parseInt(document.getElementById('quantidade').value) || 1;
+      const preco = parseFloat(document.getElementById('preco').value) || 0;
+      if (!nome) return;
+      items.push({ nome, quantidade, preco, total: quantidade * preco });
+      document.getElementById('produto').value = '';
+      render();
+    }
+
+    function remover(i) {
+      items.splice(i, 1);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
