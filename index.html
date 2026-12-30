@@ -7,19 +7,34 @@
   <title>Lista de Mercado</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+  <style>
+    :root { --bg-color: #ffffff; --text-color: #000000; --accent-color: #1a73e8; --item-bg: #f8f9fa; --button-bg: #1a73e8; --button-hover: #1557b0; }
+    [data-theme="dark"] { --bg-color: #1a1a1a; --text-color: #e0e0e0; --accent-color: #bb86fc; --item-bg: #2d2d2d; --button-bg: #bb86fc; --button-hover: #a4c8f5; }
+    body { font-family: system-ui, -apple-system, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; max-width: 800px; margin: 0 auto; }
+    header { text-align: center; padding: 20px; background: var(--item-bg); margin-bottom: 20px; border-radius: 8px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    #total { margin-top: 10px; font-size: 1.2rem; color: var(--accent-color); }
+    main { display: grid; gap: 20px; }
+    .item { background: var(--item-bg); padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .item span { flex: 1; }
+    button { background: var(--button-bg); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+    button:hover { background: var(--button-hover); }
+    .item .rem { background: #ff5252; margin-left: 10px; }
+    .item .rem:hover { background: #d43f3f; }
+    @media (prefers-color-scheme: dark) { :root { --bg-color: #1a1a1a; --text-color: #e0e0e0; --accent-color: #bb86fc; --item-bg: #2d2d2d; --button-bg: #bb86fc; --button-hover: #a4c8f5; } }
+  </style>
 </head>
 <body>
   <header>
     <h1>🛒 Lista de Mercado</h1>
     <div id="total">Total: R$ 0,00</div>
+    <button onclick="toggleTheme()">Modo Escuro/Ligado</button>
   </header>
-
   <main>
     <section id="items-section">
       <h2>Produtos</h2>
       <div id="items-list"></div>
     </section>
-
     <section id="add-section">
       <h3>Adicionar Produto</h3>
       <input type="text" id="produto" placeholder="Nome do produto">
@@ -28,44 +43,39 @@
       <button onclick="adicionarProduto()">Adicionar</button>
     </section>
   </main>
-
   <script>
     const items = JSON.parse(localStorage.getItem('listaMercado') || '[]');
     let total = items.reduce((sum, item) => sum + item.total, 0);
-
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+      localStorage.setItem('theme', current === 'dark' ? 'light' : 'dark');
+    }
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); }
     function render() {
       const container = document.getElementById('items-list');
       container.innerHTML = '';
       items.forEach((item, i) => {
         const div = document.createElement('div');
         div.className = 'item';
-        div.innerHTML = `
-          <span>${item.nome}</span>
-          <span>${item.quantidade}x R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
-          <span>R$ ${item.total.toFixed(2).replace('.', ',')}</span>
-          <button onclick="remover(${i})">rem</button>
-        `;
+        div.innerHTML = '<span>' + item.nome + '</span><span>' + item.quantidade + 'x R$ ' + item.preco.toFixed(2).replace('.', ',') + '</span><span>R$ ' + item.total.toFixed(2).replace('.', ',') + '</span><button class="rem" onclick="remover(' + i + ')">rem</button>';
         container.appendChild(div);
       });
-      document.getElementById('total').textContent = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
+      document.getElementById('total').textContent = 'Total: R$ ' + total.toFixed(2).replace('.', ',');
       localStorage.setItem('listaMercado', JSON.stringify(items));
     }
-
     function adicionarProduto() {
       const nome = document.getElementById('produto').value.trim();
       const quantidade = parseInt(document.getElementById('quantidade').value) || 1;
       const preco = parseFloat(document.getElementById('preco').value) || 0;
       if (!nome) return;
-      items.push({ nome, quantidade, preco, total: quantidade * preco });
+      items.push({ nome: nome, quantidade: quantidade, preco: preco, total: quantidade * preco });
       document.getElementById('produto').value = '';
       render();
     }
-
-    function remover(i) {
-      items.splice(i, 1);
-      render();
-    }
-
+    function remover(i) { items.splice(i, 1); render(); }
     render();
   </script>
 </body>
